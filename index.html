@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELITE FUSION BY AGENTMONUZZ ADMIN PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        /* [Previous styles remain the same - keeping them concise] */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { min-height: 100vh; background: #0a0a0f; color: white; padding: 20px; }
+        .admin-login-wrapper { max-width: 400px; margin: 100px auto; }
+        .admin-login-card { background: rgba(18,18,24,0.95); border: 1px solid #ff3b3b; border-radius: 30px; padding: 40px; }
+        .admin-header { text-align: center; margin-bottom: 30px; }
+        .admin-header h1 { font-size: 36px; background: linear-gradient(135deg, #ff3b3b, #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .admin-badge { background: linear-gradient(135deg, #ff3b3b, #ff1a1a); color: white; padding: 8px 20px; border-radius: 30px; display: inline-block; }
+        .admin-input-group { margin-bottom: 20px; }
+        .admin-input-group label { display: block; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+        .admin-input-group input { width: 100%; padding: 15px; background: rgba(0,0,0,0.4); border: 1px solid #ff3b3b; border-radius: 15px; color: white; }
+        .admin-login-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #ff3b3b, #ff1a1a); border: none; border-radius: 15px; color: white; font-weight: 600; cursor: pointer; }
+        .admin-panel-wrapper { display: none; max-width: 1400px; margin: 0 auto; }
+        .key-generation-section { background: rgba(18,18,24,0.95); border: 1px solid #ff3b3b; border-radius: 20px; padding: 30px; margin-bottom: 30px; }
+        .generate-btn { background: linear-gradient(135deg, #ff3b3b, #ff1a1a); color: white; padding: 15px; border: none; border-radius: 10px; cursor: pointer; width: 100%; }
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #ff3b3b; color: white; padding: 15px; border-radius: 10px; display: none; }
+    </style>
+</head>
+<body>
+    <!-- Admin Login -->
+    <div class="admin-login-wrapper" id="adminLoginWrapper">
+        <div class="admin-login-card">
+            <div class="admin-header">
+                <div class="admin-badge">SECURE ADMIN</div>
+                <h1>ELITE FUSION</h1>
+                <p style="color: rgba(255,255,255,0.5);">Key Management System</p>
+            </div>
+            <div class="admin-input-group">
+                <label>Admin Username</label>
+                <input type="text" id="adminUsername" value="eliteadmin">
+            </div>
+            <div class="admin-input-group">
+                <label>Admin Password</label>
+                <input type="password" id="adminPassword" value="Elite@2024">
+            </div>
+            <button class="admin-login-btn" onclick="adminLogin()">ACCESS ADMIN PANEL</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel-wrapper" id="adminPanelWrapper">
+        <div style="background: rgba(18,18,24,0.95); border: 1px solid #ff3b3b; border-radius: 20px; padding: 30px;">
+            <h2 style="color: white; margin-bottom: 20px;">Generate Access Keys</h2>
+            
+            <!-- Expiry Options -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
+                <button class="expiry-btn active" onclick="selectExpiry('1day')" style="padding: 12px; background: #ff3b3b; border: none; color: white; border-radius: 10px; cursor: pointer;">1 DAY</button>
+                <button class="expiry-btn" onclick="selectExpiry('3days')" style="padding: 12px; background: rgba(255,59,59,0.2); border: 1px solid #ff3b3b; color: white; border-radius: 10px; cursor: pointer;">3 DAYS</button>
+                <button class="expiry-btn" onclick="selectExpiry('7days')" style="padding: 12px; background: rgba(255,59,59,0.2); border: 1px solid #ff3b3b; color: white; border-radius: 10px; cursor: pointer;">7 DAYS</button>
+                <button class="expiry-btn" onclick="selectExpiry('30days')" style="padding: 12px; background: rgba(255,59,59,0.2); border: 1px solid #ff3b3b; color: white; border-radius: 10px; cursor: pointer;">30 DAYS</button>
+                <button class="expiry-btn" onclick="selectExpiry('10years')" style="padding: 12px; background: rgba(255,59,59,0.2); border: 1px solid #ff3b3b; color: white; border-radius: 10px; cursor: pointer;">10 YEARS</button>
+                <button class="expiry-btn" onclick="selectExpiry('custom')" style="padding: 12px; background: rgba(255,59,59,0.2); border: 1px solid #ff3b3b; color: white; border-radius: 10px; cursor: pointer;">CUSTOM</button>
+            </div>
+
+            <!-- Key Length -->
+            <div style="margin-bottom: 20px;">
+                <label style="color: white;">Key Length:</label>
+                <select id="keyLength" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid #ff3b3b; border-radius: 10px; color: white;">
+                    <option value="16">16 Characters</option>
+                    <option value="12">12 Characters</option>
+                    <option value="8">8 Characters</option>
+                </select>
+            </div>
+
+            <button class="generate-btn" onclick="generateKey()" style="padding: 15px; background: linear-gradient(135deg, #ff3b3b, #ff1a1a); border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; width: 100%;">
+                GENERATE KEY
+            </button>
+
+            <!-- Generated Key Display -->
+            <div id="generatedKey" style="margin-top: 20px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px; color: #ffb8b8; font-family: monospace; font-size: 18px; text-align: center; display: none;"></div>
+        </div>
+
+        <!-- Active Keys Table -->
+        <div style="margin-top: 30px; background: rgba(18,18,24,0.95); border: 1px solid #ff3b3b; border-radius: 20px; padding: 30px;">
+            <h3 style="color: white; margin-bottom: 20px;">Active Keys</h3>
+            <div id="activeKeysList">Loading keys...</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Firebase Config - YOUR CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyAB0DSNHzuHBKnACcL67JIhtgw4M6wREGo",
+            authDomain: "elite-7c68c.firebaseapp.com",
+            databaseURL: "https://elite-7c68c-default-rtdb.firebaseio.com",
+            projectId: "elite-7c68c",
+            storageBucket: "elite-7c68c.firebasestorage.app",
+            messagingSenderId: "1030841378937",
+            appId: "1:1030841378937:android:ae855c26768e17743f8ca8"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Admin Credentials
+        const ADMIN_USERNAME = "eliteadmin";
+        const ADMIN_PASSWORD = "Elite@2024";
+
+        let currentExpiry = '1day';
+
+        window.adminLogin = function() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                document.getElementById('adminLoginWrapper').style.display = 'none';
+                document.getElementById('adminPanelWrapper').style.display = 'block';
+                loadActiveKeys();
+            } else {
+                showToast('Invalid credentials!');
+            }
+        };
+
+        window.selectExpiry = function(expiry) {
+            currentExpiry = expiry;
+            document.querySelectorAll('.expiry-btn').forEach(btn => {
+                btn.style.background = 'rgba(255,59,59,0.2)';
+            });
+            document.querySelector(`[onclick="selectExpiry('${expiry}')"]`).style.background = '#ff3b3b';
+        };
+
+        function generateKeyCode(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        window.generateKey = async function() {
+            const length = parseInt(document.getElementById('keyLength').value);
+            const keyCode = generateKeyCode(length);
+            
+            // Add prefix
+            const prefix = currentExpiry === '1day' ? 'D1-' :
+                          currentExpiry === '3days' ? 'D3-' :
+                          currentExpiry === '7days' ? 'W1-' :
+                          currentExpiry === '30days' ? 'M1-' :
+                          currentExpiry === '10years' ? 'Y10-' : 'CUS-';
+            
+            const fullKey = prefix + keyCode;
+
+            // Calculate expiry date
+            const now = new Date();
+            let expiryDate = new Date();
+            
+            switch(currentExpiry) {
+                case '1day': expiryDate.setDate(now.getDate() + 1); break;
+                case '3days': expiryDate.setDate(now.getDate() + 3); break;
+                case '7days': expiryDate.setDate(now.getDate() + 7); break;
+                case '30days': expiryDate.setDate(now.getDate() + 30); break;
+                case '10years': expiryDate.setFullYear(now.getFullYear() + 10); break;
+                default: expiryDate.setDate(now.getDate() + 1);
+            }
+
+            // Save to Firebase
+            try {
+                await database.ref('valid_keys').child(fullKey).set({
+                    status: 'active',
+                    generatedOn: now.toISOString(),
+                    expiryDate: expiryDate.toISOString(),
+                    expiryDuration: currentExpiry
+                });
+
+                document.getElementById('generatedKey').style.display = 'block';
+                document.getElementById('generatedKey').innerHTML = `
+                    <div>✅ Key Generated Successfully!</div>
+                    <div style="font-size: 24px; margin: 10px 0;">${fullKey}</div>
+                    <div style="font-size: 14px; color: #ff6b6b;">Expires: ${expiryDate.toLocaleString()}</div>
+                `;
+
+                showToast('Key generated and saved to Firebase!');
+                loadActiveKeys();
+
+            } catch (error) {
+                showToast('Error: ' + error.message);
+            }
+        };
+
+        async function loadActiveKeys() {
+            try {
+                const snapshot = await database.ref('valid_keys').once('value');
+                const keys = snapshot.val() || {};
+                
+                let html = '<table style="width:100%; color:white; border-collapse:collapse;">';
+                html += '<tr><th style="text-align:left; padding:10px;">Key</th><th>Status</th><th>Expires</th></tr>';
+                
+                Object.entries(keys).forEach(([key, data]) => {
+                    if (data.status === 'active') {
+                        html += `<tr>
+                            <td style="padding:10px; border-bottom:1px solid #ff3b3b; font-family:monospace;">${key}</td>
+                            <td style="padding:10px; border-bottom:1px solid #ff3b3b;"><span style="background:rgba(0,255,0,0.2); color:#8bc34a; padding:5px 10px; border-radius:20px;">ACTIVE</span></td>
+                            <td style="padding:10px; border-bottom:1px solid #ff3b3b;">${new Date(data.expiryDate).toLocaleDateString()}</td>
+                        </tr>`;
+                    }
+                });
+                
+                html += '</table>';
+                document.getElementById('activeKeysList').innerHTML = html;
+
+            } catch (error) {
+                document.getElementById('activeKeysList').innerHTML = 'Error loading keys';
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        // Auto-refresh keys
+        setInterval(loadActiveKeys, 5000);
+    </script>
+</body>
+                                                    </html>
